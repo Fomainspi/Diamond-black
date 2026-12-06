@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentAdmin } from "@/lib/auth";
 import { getPrismaClient } from "@/lib/prisma";
 export const runtime="nodejs";
-function cell(value:unknown){const raw=Array.isArray(value)?value.join("; "):String(value??"");const safe=/^[\\s]*[=+\\-@\\t\\r]/.test(raw)?"'"+raw:raw;return '"' + safe.replace(/"/g,'""') + '"' ;}
+function cell(value:unknown){const raw=Array.isArray(value)?value.join("; "):String(value??"");const safe=/^\s*[=+\-@\t\r]/.test(raw)?"'"+raw:raw;return '"' + safe.replace(/"/g,'""') + '"' ;}
 export async function GET(_request:Request,{params}:{params:Promise<{id:string}>}){
  const admin=await getCurrentAdmin();if(!admin)return NextResponse.json({message:"Unauthorized"},{status:401});
  const {id}=await params;const survey=await getPrismaClient().survey.findUnique({where:{id},include:{responses:{orderBy:{createdAt:"desc"},include:{answers:true,marketing:true,version:true}}}});
