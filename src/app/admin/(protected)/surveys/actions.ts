@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { getPrismaClient } from "@/lib/prisma";
 import { getCurrentAdmin, writeAudit } from "@/lib/auth";
 
+const choiceTypes = new Set(["SINGLE_CHOICE", "MULTIPLE_CHOICE", "DROPDOWN"]);
+
 export async function createSurvey(formData: FormData) {
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/admin/login");
@@ -39,7 +41,8 @@ export async function addQuestion(formData: FormData) {
   if(!section) redirect("/admin/surveys");
   const count=await db.surveyQuestion.count({where:{sectionId}});
   const rawOptions=String(formData.get("options")??"");
-  const options=rawOptions.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30);
+  const options=[...new Set(rawOptions.split("\n").map(x=>x.trim()).filter(Boolean))].slice(0,30);
+  if(choiceTypes.has(type)&&options.length===0) redirect(`/admin/surveys/${surveyId}?error=options`);
   await db.surveyQuestion.create({data:{
     sectionId,title,type:type as never,required:formData.get("required")==="on",sortOrder:count,
     ...(options.length?{options:{create:options.map((label,i)=>({label,value:label,sortOrder:i}))}}:{})
@@ -60,7 +63,8 @@ export async function updateQuestion(formData: FormData) {
   const db=getPrismaClient();
   const question=await db.surveyQuestion.findFirst({where:{id:questionId,section:{surveyId}},include:{options:true}});
   if(!question) redirect("/admin/surveys");
-  const labels=rawOptions.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30);
+  const labels=[...new Set(rawOptions.split("\n").map(x=>x.trim()).filter(Boolean))].slice(0,30);
+  if(choiceTypes.has(question.type)&&labels.length===0) redirect(`/admin/surveys/${surveyId}?error=options`);
   await db.$transaction([
     db.surveyQuestion.update({where:{id:questionId},data:{title,required}}),
     db.surveyQuestionOption.deleteMany({where:{questionId}}),
@@ -89,6 +93,8 @@ export async function publishSurvey(formData: FormData) {
   const db=getPrismaClient();
   const survey=await db.survey.findUnique({where:{id:surveyId},include:{sections:{where:{enabled:true},orderBy:{sortOrder:"asc"},include:{questions:{where:{enabled:true},orderBy:{sortOrder:"asc"},include:{options:{orderBy:{sortOrder:"asc"}}}}}}}});
   if(!survey||!survey.sections.some(s=>s.questions.length>0)) redirect(`/admin/surveys/${surveyId}?error=empty`);
+  const invalidChoice=survey.sections.some(section=>section.questions.some(question=>choiceTypes.has(question.type)&&question.options.length===0));
+  if(invalidChoice) redirect(`/admin/surveys/${surveyId}?error=options`);
   const version=survey.currentVersion+1;
   const snapshot={title:survey.title,subtitle:survey.subtitle,description:survey.description,eventName:survey.eventName,thankYou:survey.thankYou,privacyNotice:survey.privacyNotice,sections:survey.sections};
   await db.$transaction([
