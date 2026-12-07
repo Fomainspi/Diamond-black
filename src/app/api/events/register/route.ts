@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const consent = data.consent === true;
   if (!eventSlug || !fullName || !email || !phone || !guests || !consent)
     return json("Please complete all required fields and accept the contact consent.", 400);
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json("Please enter a valid email address.", 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json("Please enter a valid email address.", 400);
   if (!["1", "2", "3", "4"].includes(guests)) return json("Please select a valid number of attendees.", 400);
 
   const prisma = getPrismaClient();
