@@ -22,10 +22,10 @@ export default async function Registrations({ searchParams }: { searchParams: Pr
       </div>
       <form className="admin-actions" method="get"><input name="q" defaultValue={q} placeholder="Search name, email or company" /><button className="admin-button">Search</button></form>
       <table className="admin-table">
-        <thead><tr><th>Attendee</th><th>Contact</th><th>Guests</th><th>Registered</th><th>Email delivery</th><th>Status</th></tr></thead>
+        <thead><tr><th>Event</th><th>Attendee</th><th>Contact</th><th>Guests</th><th>Registered</th><th>Email delivery</th><th>Status</th></tr></thead>
         <tbody>{rows.map((row) => (
           <tr key={row.id}>
-            <td>{row.fullName}<br /><small>{row.company ?? ""}</small></td>
+            <td>{row.eventName}</td><td>{row.fullName}<br /><small>{row.company ?? ""}</small></td>
             <td>{row.email}<br />{row.phone}</td><td>{row.guests}</td><td>{row.createdAt.toLocaleString()}</td>
             <td>Attendee: {row.confirmationEmail}<br />Admin: {row.notificationEmail}</td>
             <td><form action={setRegistrationStatus}><input type="hidden" name="id" value={row.id} /><select name="status" defaultValue={row.status}><option>CONFIRMED</option><option>CANCELLED</option></select><button className="admin-link">Update</button></form></td>
