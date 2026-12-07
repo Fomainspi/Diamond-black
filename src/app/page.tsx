@@ -1,132 +1,29 @@
 import Link from "next/link";
-import NewsletterForm from "../components/NewsletterForm";
-const services = [
-  { number: "01", title: "Strategic Networking", text: "Create meaningful connections that open doors to collaboration and business growth." },
-  { number: "02", title: "Digital Marketing", text: "Build a stronger brand presence through focused digital communication and campaigns." },
-  { number: "03", title: "Audiovisual Production", text: "Tell your story through thoughtful visual content and professional production." },
-  { number: "04", title: "Corporate Events", text: "Bring people together through experiences designed for connection and opportunity." },
-  { number: "05", title: "Business Development", text: "Support ideas and partnerships that help businesses innovate and expand." },
-  { number: "06", title: "Entrepreneurship", text: "Encourage entrepreneurial thinking, talent, and practical business collaboration." }
-];
+import { getPrismaClient } from "@/lib/prisma";
+import { services } from "@/lib/services";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import NewsletterForm from "@/components/NewsletterForm";
 
-const newsPreview = [
-  { label: "COMPANY", title: "Ideas, people, and opportunities", text: "Updates from the Diamond Black community will appear here." },
-  { label: "INSIGHTS", title: "Building for what comes next", text: "Perspectives on business, innovation, and meaningful connections." },
-  { label: "COMMUNITY", title: "Stay connected", text: "Discover upcoming activities and stories as they are published." }
-];
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  return (
-    <>
-      <header className="site-header">
-        <div className="container header-inner">
-          <Link className="brand" href="/" aria-label="Diamond Black Corporation home">
-            <img className="brand-logo" src="/images/diamond-black-horizontal.jpg" alt="Diamond Black Corporation" />
-          </Link>
-          <nav className="nav" aria-label="Main navigation">
-            <Link href="/about">About</Link><Link href="/services">Services</Link><Link href="/events">Events</Link><Link href="/news">News</Link><Link href="/newsletter">Newsletter</Link><Link href="/contact">Contact</Link>
-          <a className="social-link header-social" href="https://www.facebook.com/profile.php?id=61594570287188" target="_blank" rel="noreferrer" aria-label="Diamond Black Corporation on Facebook"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-3.3 0-5 1.8-5 5v3H6v4h3v4h4v-4h3.2l.8-4H13V9c0-.7.3-1 1-1Z"/></svg></a>
-            <a className="social-link header-social" href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="Diamond Black Corporation on YouTube"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8ZM10 15.3V8.7l6 3.3-6 3.3Z"/></svg></a>
-          </nav>
-        </div>
-      </header>
-
-      <main id="home">
-        <section className="hero">
-          <div className="hero-media" aria-hidden="true">
-            <img src="/images/diamond-black-primary.jpg" alt="" />
-          </div>
-          <div className="hero-overlay" />
-          <div className="container hero-content">
-            <span className="eyebrow">People • Ideas • Opportunities</span>
-            <h1>BUILD.<br /><span>INNOVATE.</span><br />EXPAND.</h1>
-            <p>We bring people, ideas, and opportunities together to support entrepreneurship, business development, and lasting connections.</p>
-            <div className="actions">
-              <Link className="button" href="/events">Discover Diamond Black</Link>
-              <Link className="button button-secondary" href="/contact">Connect With Us</Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="section brand-intro" id="about">
-          <div className="container brand-intro-grid">
-            <div>
-              <span className="eyebrow">Who We Are</span>
-              <h2>Ambition deserves a place to connect.</h2>
-              <p className="lead">Diamond Black Corporation promotes entrepreneurship, innovation, talent, and business development through strategic networking, digital marketing, audiovisual production, and corporate events.</p>
-            </div>
-            <div className="seal-wrap">
-              <img src="/images/diamond-black-seal.jpg" alt="Diamond Black emblem" />
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="services">
-          <div className="container">
-            <div className="section-heading"><span className="eyebrow">What We Do</span><h2>Built around opportunity.</h2><p className="lead">Services designed to help people and businesses make stronger connections and move ideas forward.</p></div>
-            <div className="grid">
-              {services.map((service) => <article className="card" key={service.number}><span className="card-number">{service.number}</span><h3>{service.title}</h3><p>{service.text}</p></article>)}
-            </div>
-          </div>
-        </section>
-
-        <section className="section event-showcase" id="events">
-          <div className="container">
-            <div className="section-heading"><span className="eyebrow">Featured Event</span><h2>100 People. One Night.</h2><p className="lead">New connections. New business.</p></div>
-            <div className="event-art">
-              <img src="/images/100-people-one-night.jpg" alt="100 People One Night — Diamond Black event artwork" />
-            </div>
-            <div className="event-details">
-              <div><span className="eyebrow">Saturday · 14 November 2026</span><h3>19H – 03H · Manila, Philippines</h3></div>
-              <p>Join us for an evening of meaningful connections, conversations, and new business opportunities.</p>
-              <div className="event-actions"><Link className="button" href="/events/register">Register Now</Link><Link className="button button-secondary" href="/events">Event Details</Link></div>
-            </div>
-          </div>
-        </section>
-
-        <section className="section venue-section">
-          <div className="container venue-grid">
-            <div className="venue-image"><img src="/images/diamond-black-venue.jpg" alt="Diamond Black corporate networking event venue" /></div>
-            <div><span className="eyebrow">The Diamond Black Experience</span><h2>People. Partnerships. Possibilities.</h2><p className="lead">A premium environment designed for meaningful conversations, business connections, collaboration, and celebration.</p><img className="secondary-logo" src="/images/diamond-black-primary.jpg" alt="Diamond Black" /></div>
-          </div>
-        </section>
-
-        <section className="section" id="news">
-          <div className="container">
-            <div className="section-heading"><span className="eyebrow">Latest News</span><h2>News, stories, and perspectives.</h2><p className="lead">The latest updates from Diamond Black Corporation.</p></div>
-            <div className="grid">
-              {newsPreview.map((item) => <article className="card" key={item.title}><span className="card-number">{item.label}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}
-            </div>
-          </div>
-        </section>
-
-        <section className="section newsletter" id="newsletter">
-          <div className="container newsletter-inner">
-            <div><span className="eyebrow">Stay Informed</span><h2>Make room for new opportunities.</h2><p className="lead" id="newsletter-note">Get company news, insights, and upcoming opportunities delivered to your inbox.</p></div>
-            <NewsletterForm />
-          </div>
-        </section>
-
-        <section className="section" id="contact">
-          <div className="container">
-            <div className="section-heading"><span className="eyebrow">Contact</span><h2>Let’s build something meaningful.</h2><p className="lead">Have a business idea, partnership opportunity, or event in mind? Contact details and a secure message form will be added after the contact service is implemented.</p></div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <div className="footer-brand"><img src="/images/diamond-black-horizontal.jpg" alt="Diamond Black Corporation" /></div>
-          <div className="footer-contact">
-            <p><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Z"/><circle cx="12" cy="9" r="2.3"/></svg><span>29F High Street South Corporate Plaza Tower 2, Taguig City, Philippines, 1700</span></p>
-            <p><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.6 3.5 9.4 7l-1.8 2.1a15 15 0 0 0 7.3 7.3L17 14.6l3.5 2.8-.6 3.1c-.2.8-1 1.3-1.8 1.2C9.7 20.3 3.7 14.3 2.3 5.9c-.1-.8.4-1.6 1.2-1.8l3.1-.6Z"/></svg><a href="tel:+6369692116424">+63 6969 211 6424</a></p>
-            <p><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><a href="mailto:sales.diamondblack2026@gmail.com">sales.diamondblack2026@gmail.com</a></p>
-          </div>
-          <div className="footer-socials"><a className="social-link" href="https://www.facebook.com/profile.php?id=61594570287188" target="_blank" rel="noreferrer" aria-label="Diamond Black Corporation on Facebook"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-3.3 0-5 1.8-5 5v3H6v4h3v4h4v-4h3.2l.8-4H13V9c0-.7.3-1 1-1Z"/></svg><span>Facebook</span></a><a className="social-link" href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="Diamond Black Corporation on YouTube"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.8 4.7 12 4.7 12 4.7s-5.8 0-7.6.5a2.8 2.8 0 0 0-2 2C2 9 2 12 2 12s0 3 .4 4.8a2.8 2.8 0 0 0 2 2c1.8.5 7.6.5 7.6.5s5.8 0 7.6-.5a2.8 2.8 0 0 0 2-2C22 15 22 12 22 12s0-3-.4-4.8ZM10 15.3V8.7l6 3.3-6 3.3Z"/></svg><span>YouTube</span></a></div>
-          <div className="footer-tagline">BUILD • INNOVATE • EXPAND</div>
-          <div>© {new Date().getFullYear()} Diamond Black Corporation</div>
-        </div>
-      </footer>
-    </>
-  );
+export default async function HomePage() {
+ const db=getPrismaClient();
+ const now=new Date();
+ const [events,articles]=await Promise.all([
+  db.managedEvent.findMany({where:{status:"PUBLISHED",startsAt:{gte:now}},orderBy:{startsAt:"asc"},take:3}),
+  db.contentEntry.findMany({where:{type:"ARTICLE",status:"PUBLISHED"},orderBy:{publishedAt:"desc"},take:3})
+ ]);
+ return <><SiteHeader/><main id="main-content">
+  <section className="corporate-hero"><div className="hero-shade"/><div className="container corporate-hero-content"><span className="eyebrow">Diamond Black Corporation · Philippines & Africa</span><h1>Building business bridges between <em>Africa and Asia.</em></h1><p>We connect entrepreneurs, investors, professionals and organizations through business development, strategic partnerships, technology, media and international collaboration.</p><div className="actions"><Link className="button" href="/services">Explore Our Services</Link><Link className="button button-secondary" href="/business-opportunities">Become a Partner</Link></div><span className="hero-tagline">BUILD. INNOVATE. EXPAND.</span></div></section>
+  <section className="section"><div className="container split-intro"><div><span className="eyebrow">Who We Are</span><h2>Connecting businesses. Creating opportunities. Enabling growth.</h2></div><div><p className="lead">Diamond Black Corporation is a technology, media and business services company connecting entrepreneurs, investors, professionals and organizations to create partnerships and meaningful business relationships.</p><Link className="text-link" href="/about">Discover Diamond Black →</Link></div></div></section>
+  <section className="section section-soft"><div className="container"><div className="section-heading"><span className="eyebrow">Our approach</span><h2>Connect. Innovate. Expand.</h2></div><div className="pillar-grid"><article><b>01 / CONNECT</b><h3>Build meaningful relationships</h3><p>Connect companies, entrepreneurs, professionals and institutions through networking and international collaboration.</p></article><article><b>02 / INNOVATE</b><h3>Move ideas into action</h3><p>Support business innovation through technology solutions, digital communication, entrepreneurship and creative media.</p></article><article><b>03 / EXPAND</b><h3>Explore new markets</h3><p>Help businesses identify opportunities, establish partnerships and explore connections between Africa and the Philippines.</p></article></div></div></section>
+  <section className="section"><div className="container"><div className="section-heading"><span className="eyebrow">What We Do</span><h2>Services with clear outcomes.</h2><p className="lead">Explore the work businesses and organizations can discuss with Diamond Black.</p></div><div className="service-grid">{services.map(s=><article className="service-card" key={s.slug}><span>{s.number}</span><h3>{s.title}</h3><p>{s.summary}</p><Link href={"/services/"+s.slug}>View service details →</Link></article>)}</div></div></section>
+  <section className="section section-soft"><div className="container opportunity-band"><div><span className="eyebrow">Business Opportunities</span><h2>Discover opportunities. Build strategic connections.</h2><p>Explore business introductions, cross-border commercial relationships, market-entry discussions and collaboration with companies and institutions.</p></div><Link className="button" href="/business-opportunities">Explore Opportunities</Link></div></section>
+  <section className="section"><div className="container split-intro"><div><span className="eyebrow">International Focus</span><h2>A bridge between the Philippines and Africa.</h2></div><div><p className="lead">Our initial focus is to build relationships between the Philippines and Cameroon, while exploring strategic opportunities across Africa and broader international markets.</p><p>We aim to facilitate business introductions, international partnerships, trade and market exploration, knowledge exchange and business expansion discussions.</p></div></div></section>
+  <section className="section section-soft"><div className="container"><div className="section-heading"><span className="eyebrow">What's happening</span><h2>Upcoming events</h2></div>{events.length?<div className="editorial-grid">{events.map(e=><article className="editorial-card" key={e.id}>{e.imageUrl&&<img src={e.imageUrl} alt={e.title}/>}<span className="eyebrow">{e.startsAt.toLocaleDateString()}</span><h3>{e.title}</h3><p>{e.summary}</p><p>{[e.venue,e.location].filter(Boolean).join(" · ")}</p><Link className="text-link" href={"/events#"+e.slug}>View event →</Link></article>)}</div>:<p className="muted-copy">There are no upcoming public events at the moment. Please check back for announcements.</p>}<Link className="text-link" href="/events">All events →</Link></div></section>
+  <section className="section"><div className="container"><div className="section-heading"><span className="eyebrow">News & Insights</span><h2>Ideas and updates from Diamond Black.</h2></div>{articles.length?<div className="editorial-grid">{articles.map(a=><article className="editorial-card" key={a.id}>{a.coverImage&&<img src={a.coverImage} alt={a.title}/>}<span className="eyebrow">{a.publishedAt?.toLocaleDateString()}</span><h3>{a.title}</h3><p>{a.excerpt}</p><Link className="text-link" href={"/news/"+a.slug}>Read article →</Link></article>)}</div>:<p className="muted-copy">News and insights will appear here when published.</p>}<Link className="text-link" href="/news">All news →</Link></div></section>
+  <section className="section newsletter"><div className="container newsletter-inner"><div><span className="eyebrow">Stay informed</span><h2>Make room for new opportunities.</h2><p className="lead">Receive corporate announcements, business insights, event updates and technology news. Unsubscribe at any time.</p></div><NewsletterForm/></div></section>
+  <section className="section"><div className="container final-cta"><span className="eyebrow">Start a conversation</span><h2>Let's build something meaningful together.</h2><p>We welcome enquiries from entrepreneurs, corporations, investors, professionals and institutions interested in collaboration.</p><div className="actions"><Link className="button" href="/contact">Contact Us</Link><Link className="button button-secondary" href="/business-opportunities">Become a Partner</Link></div></div></section>
+ </main><SiteFooter/></>;
 }
