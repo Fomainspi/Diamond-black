@@ -9,14 +9,14 @@ Repository: https://github.com/Fomainspi/Diamond-black
 Next.js 16.4, React 19, TypeScript, Prisma 7 and PostgreSQL 16. Public website and CMS are served by the same app; administration is under /admin.
 
 ## Public website
-Corporate pages: Home, About, Services, Events, News, Newsletter and Contact. Event registration at /events/register persists to PostgreSQL through the existing EventRegistration model. Newsletter signup uses the existing opt-in integration.
+Corporate pages: Home, About, Services, Events, News, Newsletter and Contact. Event registration uses event-specific URLs at `/events/<event-slug>/register` and persists to PostgreSQL through the existing EventRegistration model. The legacy `/events/register` URL redirects to the published 100 People event when it exists. Newsletter signup uses the existing opt-in integration.
 
 ## CMS modules
 - One first administrator; no public visitor accounts or signup.
 - Password sign-in, secure HTTP-only sessions and server-side authorization.
 - Dashboard and audit history.
 - News/article and reusable page content with draft/published/archived status.
-- Managed events, rendered on the public Events page once published.
+- Managed events, rendered on the public Events page once published. Each event with internal registration enabled receives its own dynamic registration page; registrations store the CMS event title in `EventRegistration.eventName`, and participant/admin emails use that event’s details.
 - Private attendee search, status management and authenticated CSV export.
 - Contact inbox and public contact submission API.
 - Image library with JPEG/PNG/WebP/GIF allow-list, 5 MB maximum and image-signature checks.
@@ -54,3 +54,14 @@ Set DATABASE_URL, ADMIN_EMAIL, ADMIN_INITIAL_PASSWORD (14+ characters), and opti
 Back up PostgreSQL and verify the archive before migration. Confirm a recent Lightsail snapshot. Persist and back up the Docker Compose uploads_data volume mounted at /app/public/uploads. Apply the additive migration deliberately during a maintenance window, then smoke-test sign-in, published news/events, attendee export, contact inbox and media upload over HTTPS. Verify existing event registrations remain present. Keep PostgreSQL private and never commit credentials.
 
 More detail: docs/CMS-IMPLEMENTATION.md, ARCHITECTURE.md, SECURITY.md.
+
+
+## Event-specific registration
+- Public route: `/events/<event-slug>/register`.
+- The page loads the published `ManagedEvent` by slug and displays its title, summary, description, image, date/time, venue and location.
+- Registration is accepted only when the event is published, registration is enabled, and no external registration URL is configured.
+- The API resolves the event on the server; it does not trust browser-submitted event names or dates.
+- New attendee records store the authoritative event title in the existing `EventRegistration.eventName` field. No schema migration is required for this association approach.
+- Confirmation and administrator emails include the selected event details. A mail delivery failure does not remove the saved registration.
+- The CMS registrations table displays the event name, and its search includes the event name.
+- The legacy `/events/register` path redirects to the published event whose title contains “100 People” for backward compatibility.
