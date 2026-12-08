@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getPrismaClient } from "@/lib/prisma";
 import SiteHeader from "@/components/SiteHeader";
@@ -18,6 +18,7 @@ export default async function EventRegisterPage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const event = await getPrismaClient().managedEvent.findUnique({ where: { slug } });
   if (!event || event.status !== "PUBLISHED") notFound();
+  if (event.registrationUrl) redirect(event.registrationUrl);
 
   const dateLabel = formatDate(event.startsAt);
   const timeLabel = event.endsAt
