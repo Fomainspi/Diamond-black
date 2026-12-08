@@ -5,6 +5,7 @@ export default async function Registrations({ searchParams }: { searchParams: Pr
   const { q = "" } = await searchParams;
   const where = q ? {
     OR: [
+      { eventName: { contains: q, mode: "insensitive" as const } },
       { fullName: { contains: q, mode: "insensitive" as const } },
       { email: { contains: q, mode: "insensitive" as const } },
       { company: { contains: q, mode: "insensitive" as const } },
@@ -20,7 +21,7 @@ export default async function Registrations({ searchParams }: { searchParams: Pr
         <div><span className="eyebrow">Attendee management</span><h1>Registrations</h1><p className="admin-muted">Latest 250 matching attendee records.</p></div>
         <a className="admin-button" href="/api/admin/registrations/export">Export CSV</a>
       </div>
-      <form className="admin-actions" method="get"><input name="q" defaultValue={q} placeholder="Search name, email or company" /><button className="admin-button">Search</button></form>
+      <form className="admin-actions" method="get"><input name="q" defaultValue={q} placeholder="Search event, name, email or company" /><button className="admin-button">Search</button></form>
       <table className="admin-table">
         <thead><tr><th>Event</th><th>Attendee</th><th>Contact</th><th>Guests</th><th>Registered</th><th>Email delivery</th><th>Status</th></tr></thead>
         <tbody>{rows.map((row) => (
