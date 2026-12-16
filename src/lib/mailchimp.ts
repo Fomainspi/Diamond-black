@@ -95,6 +95,7 @@ async function mutateMailchimp<T>(path: string, method: "POST" | "PUT", body: un
     console.error("Mailchimp campaign request failed", { status: response.status, detail: providerMessage.detail?.slice(0, 300) });
     throw new Error(providerMessage.detail || providerMessage.title || "Mailchimp could not complete the campaign request.");
   }
+  if (response.status === 204) return {} as T;
   return response.json() as Promise<T>;
 }
 
