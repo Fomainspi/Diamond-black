@@ -29,7 +29,7 @@ export default async function NewsletterAdmin({ searchParams }: Props) {
     <section className="admin-panel">
       <div className="admin-toolbar"><div><h2>Campaigns</h2><p className="admin-muted">Draft and sent newsletters. Saving a draft never sends it.</p></div><span className="admin-pill">{campaigns.length} recent campaigns</span></div>
       {campaigns.length ? <div style={{ overflowX: "auto" }}><table className="admin-table"><thead><tr><th>Campaign</th><th>Subject</th><th>Status</th><th>Last updated</th><th>Action</th></tr></thead><tbody>
-        {campaigns.map((campaign) => <tr key={campaign.id}><td>{campaign.title}</td><td>{campaign.subject}</td><td><span className="admin-pill">{campaign.status}</span></td><td>{date(campaign.updatedAt)}</td><td>{campaign.status === "SENT" ? "View record" : <Link className="admin-link" href={`/admin/newsletter/${campaign.id}`}>Open editor</Link>}</td></tr>)}
+        {campaigns.map((campaign) => <tr key={campaign.id}><td>{campaign.title}</td><td>{campaign.subject}</td><td><span className="admin-pill">{campaign.status}</span></td><td>{date(campaign.updatedAt)}</td><td><Link className="admin-link" href={`/admin/newsletter/${campaign.id}`}>{campaign.status === "SENT" ? "View record" : "Open editor"}</Link></td></tr>)}
       </tbody></table></div> : <p className="admin-empty">No newsletters created yet. Select Create newsletter to start your first campaign.</p>}
     </section>
     {error ? <section className="admin-panel" style={{ marginTop: 20 }}><h2>Mailchimp connection unavailable</h2><p>{error}</p><p className="admin-muted">Configure the Mailchimp environment variables on the server. Credentials are never displayed here.</p></section> : <>
