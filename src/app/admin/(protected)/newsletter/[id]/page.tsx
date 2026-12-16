@@ -29,7 +29,7 @@ export default async function NewsletterEditor({ params, searchParams }: {
   return <>
     <div className="admin-toolbar"><div><span className="eyebrow">Communications · Newsletter</span><h1>{item ? "Edit newsletter" : "Create newsletter"}</h1><p className="admin-muted">Save a draft first. Nothing is emailed until you explicitly send it.</p></div><Link className="admin-link" href="/admin/newsletter">← Campaigns and audience</Link></div>
     {query.notice === "test-sent" && <p className="admin-pill" role="status">Test email submitted to Mailchimp.</p>}
-    {locked && <p className="admin-pill">This campaign is {item?.status.toLowerCase()} and cannot be edited.</p>}
+    {locked && <p className="admin-pill">This campaign is {item?.status.toLowerCase()} and cannot be edited. {item?.status === "SENDING" ? "Check Mailchimp campaign activity before taking any further action; do not retry blindly." : ""}</p>}
     <form className="admin-form" action={saveNewsletterDraft}>
       {item && <input type="hidden" name="id" value={item.id} />}
       <div className="admin-form-grid">
