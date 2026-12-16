@@ -75,3 +75,54 @@ export async function getMailchimpMembers(options: { page: number; status?: stri
   const result = await request<MembersResponse>(`/lists/${encodeURIComponent(audienceId)}/members?${query.toString()}`);
   return { members: result.members, total: result.total_items, page, pageCount: Math.max(1, Math.ceil(result.total_items / count)) };
 }
+
+
+type MailchimpCampaign = { id: string };
+async function mutateMailchimp<T>(path: string, method: "POST" | "PUT", body: unknown): Promise<T> {
+  const config = configuration();
+  const response = await fetch(`${config.baseUrl}${path}`, {
+    method,
+    headers: {
+      Authorization: `Basic ${Buffer.from(`diamond-black:${config.apiKey}`).toString("base64")}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) {
+    const providerMessage = await response.json().catch(() => ({})) as { detail?: string; title?: string };
+    console.error("Mailchimp campaign request failed", { status: response.status, detail: providerMessage.detail?.slice(0, 300) });
+    throw new Error(providerMessage.detail || providerMessage.title || "Mailchimp could not complete the campaign request.");
+  }
+  return response.json() as Promise<T>;
+}
+
+export async function createMailchimpCampaign(input: { title: string; subject: string; fromName: string; replyTo: string }) {
+  const { audienceId } = configuration();
+  return mutateMailchimp<MailchimpCampaign>("/campaigns", "POST", {
+    type: "regular",
+    recipients: { list_id: audienceId },
+    settings: {
+      title: input.title,
+      subject_line: input.subject,
+      from_name: input.fromName,
+      reply_to: input.replyTo,
+    },
+  });
+}
+
+export async function updateMailchimpCampaignContent(campaignId: string, html: string) {
+  return mutateMailchimp<Record<string, unknown>>(`/campaigns/${encodeURIComponent(campaignId)}/content`, "PUT", { html });
+}
+
+export async function sendMailchimpTest(campaignId: string, testEmails: string[]) {
+  return mutateMailchimp<Record<string, unknown>>(`/campaigns/${encodeURIComponent(campaignId)}/actions/test`, "POST", {
+    test_emails: testEmails,
+    send_type: "html",
+  });
+}
+
+export async function sendMailchimpCampaign(campaignId: string) {
+  return mutateMailchimp<Record<string, unknown>>(`/campaigns/${encodeURIComponent(campaignId)}/actions/send`, "POST", {});
+}
