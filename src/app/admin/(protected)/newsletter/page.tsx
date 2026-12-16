@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { getMailchimpAudience, getMailchimpMembers } from "@/lib/mailchimp";
+import { getPrismaClient } from "@/lib/prisma";
 
-type Props = { searchParams: Promise<{ page?: string; status?: string; q?: string }> };
-const date = (value?: string) => value ? new Date(value).toLocaleDateString() : "—";
+type Props = { searchParams: Promise<{ page?: string; status?: string; q?: string; notice?: string }> };
+const date = (value?: Date | string | null) => value ? new Date(value).toLocaleString() : "—";
 
 export default async function NewsletterAdmin({ searchParams }: Props) {
   const params = await searchParams;
   let audience;
   let listing;
   let error = "";
+  const campaigns = await getPrismaClient().newsletterCampaign.findMany({ orderBy: { updatedAt: "desc" }, take: 20 });
   try {
     [audience, listing] = await Promise.all([
       getMailchimpAudience(),
@@ -21,7 +23,15 @@ export default async function NewsletterAdmin({ searchParams }: Props) {
   const status = params.status ?? "";
   const q = params.q ?? "";
   return <>
-    <div className="admin-toolbar"><div><span className="eyebrow">Communications</span><h1>Newsletter</h1><p className="admin-muted">Manage the audience connected to your existing Mailchimp account.</p></div><Link className="admin-link" href="/admin">Back to overview</Link></div>
+    <div className="admin-toolbar"><div><span className="eyebrow">Communications</span><h1>Newsletter</h1><p className="admin-muted">Create campaigns and manage the audience connected to your existing Mailchimp account.</p></div><div className="admin-actions"><Link className="admin-button" href="/admin/newsletter/new">Create newsletter</Link><Link className="admin-link" href="/admin">Back to overview</Link></div></div>
+    {params.notice === "sent" && <p className="admin-pill" role="status">Newsletter sent successfully.</p>}
+    {params.notice === "test-sent" && <p className="admin-pill" role="status">Test email submitted to Mailchimp.</p>}
+    <section className="admin-panel">
+      <div className="admin-toolbar"><div><h2>Campaigns</h2><p className="admin-muted">Draft and sent newsletters. Saving a draft never sends it.</p></div><span className="admin-pill">{campaigns.length} recent campaigns</span></div>
+      {campaigns.length ? <div style={{ overflowX: "auto" }}><table className="admin-table"><thead><tr><th>Campaign</th><th>Subject</th><th>Status</th><th>Last updated</th><th>Action</th></tr></thead><tbody>
+        {campaigns.map((campaign) => <tr key={campaign.id}><td>{campaign.title}</td><td>{campaign.subject}</td><td><span className="admin-pill">{campaign.status}</span></td><td>{date(campaign.updatedAt)}</td><td>{campaign.status === "SENT" ? "View record" : <Link className="admin-link" href={`/admin/newsletter/${campaign.id}`}>Open editor</Link>}</td></tr>)}
+      </tbody></table></div> : <p className="admin-empty">No newsletters created yet. Select Create newsletter to start your first campaign.</p>}
+    </section>
     {error ? <section className="admin-panel" style={{ marginTop: 20 }}><h2>Mailchimp connection unavailable</h2><p>{error}</p><p className="admin-muted">Configure the Mailchimp environment variables on the server. Credentials are never displayed here.</p></section> : <>
       <div className="admin-grid">
         <section className="admin-stat"><span className="admin-muted">Audience</span><strong style={{ fontSize: "1.3rem" }}>{audience?.name}</strong></section>
