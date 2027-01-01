@@ -38,7 +38,7 @@ export default async function NewsletterEditor({ params, searchParams }: {
         <label>Email subject line<input name="subject" required minLength={3} maxLength={200} defaultValue={item?.subject ?? ""} disabled={locked} placeholder="News and opportunities from Diamond Black" /></label>
         <label>Sender name<input name="fromName" required minLength={2} maxLength={100} defaultValue={item?.fromName ?? "Diamond Black Corporation"} disabled={locked} /></label>
         <label>Reply-to email<input name="replyTo" type="email" required maxLength={254} defaultValue={item?.replyTo ?? ""} disabled={locked} placeholder="Your verified reply-to email" /></label>
-        <label className="admin-wide">Email HTML content<textarea name="htmlContent" required minLength={20} maxLength={150000} rows={22} defaultValue={html} disabled={locked} spellCheck={false} /></label>
+        <div className="admin-wide">{!locked ? <NewsletterComposer initialHtml={html} /> : <textarea name="htmlContent" required minLength={20} maxLength={150000} rows={22} value={html} readOnly />}</div>
       </div>
       {!locked && <button className="admin-button" type="submit">Save draft</button>}
     </form>
