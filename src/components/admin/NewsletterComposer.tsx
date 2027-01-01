@@ -25,7 +25,6 @@ function wrapEmail(content: string) {
 }
 
 export default function NewsletterComposer({ initialHtml }: { initialHtml: string }) {
-  const initialIsDocument = /<html[\\s>]/i.test(initialHtml);
   const [htmlMode, setHtmlMode] = useState(false);
   const [body, setBody] = useState(() => extractBody(initialHtml));
   const [rawHtml, setRawHtml] = useState(initialHtml);
@@ -50,7 +49,7 @@ export default function NewsletterComposer({ initialHtml }: { initialHtml: strin
 
   return <section className="admin-panel newsletter-composer">
     <div className="admin-toolbar"><div><h2>Newsletter content</h2><p className="admin-muted">Format your message visually. The Diamond Black logo and branded footer are added automatically.</p></div>
-      <button type="button" className="admin-button admin-button-secondary" onClick={() => setHtmlMode(v => !v)}>{htmlMode ? "Visual editor" : "Edit HTML"}</button>
+      <button type="button" className="admin-button admin-button-secondary" onClick={() => { if (htmlMode) setBody(extractBody(rawHtml)); setHtmlMode(v => !v); }}>{htmlMode ? "Visual editor" : "Edit HTML"}</button>
     </div>
     {htmlMode ? <textarea aria-label="Newsletter HTML source" rows={24} value={rawHtml} onChange={e => setRawHtml(e.target.value)} style={{ width: "100%", fontFamily: "monospace" }} /> : <>
       <div className="newsletter-editor-toolbar" role="toolbar" aria-label="Text formatting">
