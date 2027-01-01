@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPrismaClient } from "@/lib/prisma";
 import { saveNewsletterDraft, sendNewsletterCampaign, sendNewsletterTest } from "../actions";
+import NewsletterComposer from "@/components/admin/NewsletterComposer";
 
 const starterHtml = `<!doctype html>
 <html lang="en">
@@ -41,10 +42,6 @@ export default async function NewsletterEditor({ params, searchParams }: {
       </div>
       {!locked && <button className="admin-button" type="submit">Save draft</button>}
     </form>
-    <section className="admin-panel">
-      <div className="admin-toolbar"><div><h2>Preview</h2><p className="admin-muted">This is a browser preview of the HTML content. Mailchimp adds its unsubscribe footer when sending.</p></div></div>
-      <iframe title="Newsletter email preview" srcDoc={html} sandbox="" style={{ width: "100%", height: 620, background: "#fff", border: "1px solid #51452d" }} />
-    </section>
     {item && !locked && <>
       <section className="admin-panel">
         <h2>Send a test email</h2>
