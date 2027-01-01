@@ -22,6 +22,7 @@ Corporate pages: Home, About, Services, Events, News, Newsletter and Contact. Ev
 - Image library with JPEG/PNG/WebP/GIF allow-list, 5 MB maximum and image-signature checks.
 - Organisation site settings.
 - Mailchimp newsletter audience view with subscriber search, status filters and pagination; Mailchimp remains the source of truth for contacts.
+- Newsletter campaign drafts, HTML preview, test sends, explicit full-audience send confirmation and campaign audit history.
 
 ## Database
 Prisma 7 with PostgreSQL. Additive migration 20261106003000_cms_foundation creates CMS tables only. It does not alter or remove existing registrations. The Prisma datasource URL is configured in prisma.config.ts through DATABASE_URL.
@@ -53,7 +54,7 @@ Set DATABASE_URL, ADMIN_EMAIL, ADMIN_INITIAL_PASSWORD (14+ characters), and opti
 ## Production rollout gates
 Back up PostgreSQL and verify the archive before migration. Confirm a recent Lightsail snapshot. Persist and back up the Docker Compose uploads_data volume mounted at /app/public/uploads. Apply the additive migration deliberately during a maintenance window, then smoke-test sign-in, published news/events, attendee export, contact inbox and media upload over HTTPS. Verify existing event registrations remain present. Keep PostgreSQL private and never commit credentials.
 
-More detail: docs/CMS-IMPLEMENTATION.md, ARCHITECTURE.md, SECURITY.md.
+More detail: docs/CMS-IMPLEMENTATION.md, docs/MAILCHIMP-CMS.md, docs/NEWSLETTER-CAMPAIGN-OPERATIONS.md, ARCHITECTURE.md, SECURITY.md.
 
 
 ## Event-specific registration

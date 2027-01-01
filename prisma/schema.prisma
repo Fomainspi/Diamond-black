@@ -306,3 +306,20 @@ model AuditLog {
   @@index([adminId, createdAt])
   @@index([entityType, entityId])
 }
+
+
+model NewsletterCampaign {
+  id                  String   @id @default(cuid())
+  title               String
+  subject             String
+  fromName            String
+  replyTo             String
+  htmlContent         String   @db.Text
+  status              String   @default("DRAFT")
+  mailchimpCampaignId String?  @unique
+  sentAt              DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([status, updatedAt])
+}
