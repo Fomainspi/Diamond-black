@@ -5,10 +5,10 @@ import { useMemo, useRef, useState } from "react";
 const LOGO_URL = "https://diamondblack-ph.com/images/diamond-black-horizontal.jpg";
 
 function extractBody(html: string) {
-  const match = html.match(/<body[^>]*>([\\s\\S]*?)<\\/body>/i);
+  const match = html.match(/<body[^>]*>([\\s\\S]*?)<\/body>/i);
   if (!match) return html;
   const body = match[1];
-  const tableMatch = body.match(/<td[^>]*padding:\\s*36px[^>]*>([\\s\\S]*?)<\\/td>/i);
+  const tableMatch = body.match(/<td[^>]*padding:\s*36px[^>]*>([\\s\\S]*?)<\/td>/i);
   return tableMatch?.[1]?.trim() || body.trim();
 }
 
@@ -39,7 +39,7 @@ export default function NewsletterComposer({ initialHtml }: { initialHtml: strin
 
   function addLink() {
     const url = window.prompt("Enter the full link (https://...)");
-    if (url && /^https:\\/\\//i.test(url)) command("createLink", url);
+    if (url && /^https:\/\//i.test(url)) command("createLink", url);
   }
 
   function addImage() {
